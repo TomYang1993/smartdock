@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDock: live info on your Mac's Dock icons</title>
+<meta name="description" content="SmartDock is a tiny macOS menu-bar app. Hover a Dock icon to see AI usage left, cloud storage, or CPU and memory, drawn right on the icon.">
+<link rel="canonical" href="https://tomyang1993.github.io/smartdock/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SmartDock">
+<meta property="og:description" content="Hover a Dock icon. See what's left.">
+<meta property="og:url" content="https://tomyang1993.github.io/smartdock/">
+<meta property="og:image" content="https://tomyang1993.github.io/smartdock/icon.png">
+<meta name="theme-color" content="#0b1530">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+/* Hallmark · macrostructure: Product Walkthrough (left-led hero, use-case card grid, spec close)
+ * genre: modern-minimal (Apple product page) · theme: custom "night glass, matches the app icon"
+ * paper oklch(19% 0.06 265) · accent: the app's own status colours, used only inside icon demos
+ * display + body: SF Pro (system) on purpose: the page should read like the Mac it runs on
+ * nav: N1a (2 destinations) · footer: one-link statement · enrichment: real app icons + CSS demos, clip slots
+ * pre-emit critique: P4 H4 E4 S5 R4 V4 */
+:root {
+  /* surfaces */
+  --color-paper:      oklch(19% 0.06 265);
+  --color-bloom-1:    oklch(38% 0.12 265);
+  --color-bloom-2:    oklch(42% 0.08 220);
+  --color-ink:        oklch(97% 0.01 265);
+  --color-ink-2:      oklch(97% 0.01 265 / 0.70);
+  --color-ink-3:      oklch(97% 0.01 265 / 0.50);
+  --color-rule:       oklch(97% 0.01 265 / 0.12);
+  --color-glass:      oklch(100% 0 0 / 0.06);
+  --color-glass-edge: oklch(100% 0 0 / 0.15);
+  --color-glass-hi:   oklch(100% 0 0 / 0.12);
+  --color-dock:       oklch(100% 0 0 / 0.14);
+  --color-dock-edge:  oklch(100% 0 0 / 0.22);
+  --color-well:       oklch(0% 0 0 / 0.18);
+  --color-shade:      oklch(0% 0 0 / 0.30);
+  --color-shade-deep: oklch(0% 0 0 / 0.45);
+  --color-focus:      oklch(88% 0.12 85);
+  /* the app's own status colours (Apple system colours) */
+  --color-green:  oklch(73% 0.19 148);
+  --color-red:    oklch(66% 0.22 27);
+  --color-grey:   oklch(84% 0.01 265);
+  --color-blue:   oklch(62% 0.20 255);
+  --color-purple: oklch(65% 0.22 310);
+  --color-white:  oklch(100% 0 0);
+  --color-track:  oklch(100% 0 0 / 0.15);
+
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-body:    -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.1875rem;
+  --text-lg: 1.375rem;
+  --text-xl: clamp(1.75rem, 3.6vw, 2.75rem);
+  --text-display: clamp(2.5rem, 6vw, 4.75rem);
+
+  --space-2xs: 0.25rem; --space-xs: 0.5rem; --space-sm: 0.75rem; --space-md: 1rem;
+  --space-lg: 1.5rem; --space-xl: 2.5rem; --space-2xl: 4rem; --space-3xl: 6rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --radius: 1.375rem;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --dur-short: 200ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--color-paper); color: var(--color-ink); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0; overflow-x: clip;
+  font: var(--text-base)/1.55 var(--font-body);
+  background:
+    radial-gradient(70rem 44rem at 10% -10%, var(--color-bloom-1), transparent 60%),
+    radial-gradient(56rem 38rem at 100% 25%, var(--color-bloom-2), transparent 60%),
+    var(--color-paper);
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.025em; line-height: 1.06; margin: 0; overflow-wrap: anywhere; min-width: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.wrap { max-width: 70rem; margin: 0 auto; padding-inline: var(--gutter); }
+
+/* nav */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) var(--gutter); max-width: 70rem; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: var(--space-xs); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.brand img { width: 2rem; height: 2rem; }
+.nav__links { display: flex; gap: var(--space-lg); align-items: center; font-size: var(--text-sm); color: var(--color-ink-2); }
+.nav__links a { text-decoration: none; white-space: nowrap; }
+.nav__links a:hover { color: var(--color-ink); }
+
+/* button: the download isn't live yet, so it renders as a disabled pill */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--space-xs); white-space: nowrap;
+  min-height: 2.75rem; padding: 0 var(--space-lg); border-radius: 999px;
+  background: var(--color-ink); color: var(--color-paper); font-weight: 600; text-decoration: none;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn--sm { min-height: 2.25rem; padding: 0 var(--space-md); font-size: var(--text-sm); }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
+.btn small { font-weight: 500; opacity: .7; }
+
+/* hero: copy left-led, clip full width below */
+.hero { padding-top: clamp(2.5rem, 8vw, 6rem); padding-bottom: clamp(4rem, 10vw, 8rem); }
+.hero__head { display: grid; gap: var(--space-xl); align-items: end; }
+@media (min-width: 60rem) { .hero__head { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+.hero__icon { width: clamp(4.5rem, 10vw, 6.5rem); height: auto; filter: drop-shadow(0 1.25rem 2rem var(--color-shade-deep)); }
+.hero h1 { font-size: var(--text-display); margin-top: var(--space-md); }
+.hero__side { display: grid; gap: var(--space-lg); justify-items: start; }
+.hero__sub { font-size: var(--text-md); color: var(--color-ink-2); max-width: 34ch; }
+.meta { font-size: var(--text-sm); color: var(--color-ink-3); }
+
+/* glass + clip slots: each slot shows its CSS demo until its clip in media/ loads */
+.glass {
+  background: var(--color-glass); border: 1px solid var(--color-glass-edge); border-radius: var(--radius);
+  backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--color-glass-hi), 0 1.75rem 3.5rem var(--color-shade);
+}
+.slot { position: relative; overflow: hidden; display: grid; place-items: center; margin: 0; }
+.slot--wide { aspect-ratio: 16 / 9; }
+.slot--square { aspect-ratio: 1; }
+.slot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms var(--ease-out); }
+.slot.ready video { opacity: 1; }
+.slot.ready .demo { visibility: hidden; }
+
+/* demo Dock */
+.dock {
+  display: flex; align-items: flex-end; gap: clamp(.5rem, 1.6vw, .875rem);
+  padding: clamp(.5rem, 1.4vw, .75rem); border-radius: clamp(1rem, 2.4vw, 1.5rem);
+  background: var(--color-dock); border: 1px solid var(--color-dock-edge);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.slot--wide .demo { align-self: end; margin-bottom: 7%; }
+
+/* demo icon: the real icon, with fill and rings masked by its own shape */
+@property --p { syntax: "<integer>"; inherits: true; initial-value: 50; }
+@property --c { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.ico { --s: clamp(3rem, 8.5vw, 6rem); position: relative; width: var(--s); height: var(--s); flex: none; }
+.ico > img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 .375rem .625rem var(--color-shade)); }
+.ico--lg { --s: clamp(8.5rem, 22vw, 11rem); }
+.ico--sm { --s: 2.75rem; }
+.ico.lifted { transform: translateY(-12%) scale(1.15); }
+.fill, .rings { -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+/* macOS icon art sits in the middle ~80% of its canvas */
+.fill {
+  --tone: var(--color-green);
+  --h: calc(10% + var(--p) * .8%);
+  --tint: color-mix(in oklch, var(--tone) 60%, transparent);
+  --edge: color-mix(in oklch, var(--color-white) 70%, var(--tone));
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, var(--tint) 0 var(--h), var(--edge) var(--h) calc(var(--h) + 2px), transparent calc(var(--h) + 2px));
+}
+.drain .fill { --tone: var(--c); }
+.fill--low { --tone: var(--color-red); }
+.fill--drive { --tone: var(--color-grey); }
+.num {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 700 calc(var(--s) * .24) / 1 var(--font-display); letter-spacing: -.02em; color: var(--color-white);
+  text-shadow: 0 1px 4px var(--color-shade-deep); font-variant-numeric: tabular-nums;
+}
+.rings { position: absolute; inset: 0; display: grid; place-items: center; background: var(--color-shade-deep); }
+.rings svg { width: 78%; height: 78%; transform: rotate(-90deg); }
+.rings circle { fill: none; stroke-linecap: round; }
+.rings .t { stroke: var(--color-track); }
+@property --cpu { syntax: "<integer>"; inherits: true; initial-value: 34; }
+@property --mem { syntax: "<integer>"; inherits: true; initial-value: 52; }
+.rings .cpu { stroke: var(--color-blue); stroke-dasharray: calc(var(--cpu) * 1px) 100px; }
+.rings .mem { stroke: var(--color-purple); stroke-dasharray: calc(var(--mem) * 1px) 100px; }
+.drain { --c: var(--color-green); }
+@media (prefers-reduced-motion: no-preference) {
+  /* linear so the red switch lands exactly at 20% (78 -> 16: 20 is at 93.5%) */
+  .drain { animation: drain 7s linear infinite alternate; }
+  @keyframes drain {
+    0% { --p: 78; --c: var(--color-green); } 93.5% { --c: var(--color-green); }
+    93.6% { --c: var(--color-red); } 100% { --p: 16; --c: var(--color-red); }
+  }
+  .rise { animation: rise 9s ease-in-out infinite alternate; }
+  @keyframes rise { from { --p: 52; } to { --p: 86; } }
+  .busy { animation: busy 5s ease-in-out infinite alternate; }
+  @keyframes busy {
+    0% { --cpu: 18; --mem: 44; } 35% { --cpu: 71; --mem: 48; }
+    70% { --cpu: 39; --mem: 57; } 100% { --cpu: 84; --mem: 52; }
+  }
+  :is(.drain, .rise, .busy) .num span { display: none; }
+  :is(.drain, .rise) .num::after { counter-reset: p var(--p); content: counter(p) "%"; font-size: calc(var(--s) * .24); }
+  .busy .num::after { counter-reset: n max(var(--cpu), var(--mem)); content: counter(n); font-size: calc(var(--s) * .24); }
+}
+
+/* sections: hairline between, never equal blank gaps only */
+section { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--color-rule); }
+.h2 { font-size: var(--text-xl); }
+.lede { color: var(--color-ink-2); font-size: var(--text-md); max-width: 48ch; margin-top: var(--space-md); }
+
+/* use cases: one grid, any number of cards */
+.cases { list-style: none; padding: 0; margin: var(--space-2xl) 0 0; display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.case { padding: var(--space-sm) var(--space-sm) var(--space-lg); }
+.case__slot { aspect-ratio: 4 / 3; border-radius: calc(var(--radius) - .5rem); background: var(--color-well); }
+.case .ico--lg { --s: clamp(6.5rem, 12vw, 8rem); }
+.case h3 { font-size: var(--text-lg); margin: var(--space-lg) var(--space-sm) 0; }
+.case p { color: var(--color-ink-2); margin: var(--space-xs) var(--space-sm) 0; }
+.case .key { font-size: var(--text-sm); margin-top: var(--space-sm); }
+.key { display: flex; gap: var(--space-md); flex-wrap: wrap; color: var(--color-ink-2); }
+.key span { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.key span::before { content: ""; width: .625rem; height: .625rem; border-radius: 50%; background: var(--k); }
+
+/* supported apps: a slow endless row; the list is doubled so the loop is seamless */
+.apps-sec { padding-bottom: var(--space-xl); }
+.marquee { overflow: hidden; padding-bottom: clamp(3.5rem, 8vw, 6rem);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee__track { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(1.5rem, 4vw, 3rem); width: max-content; }
+.marquee li { display: grid; justify-items: center; gap: var(--space-2xs); width: 6.5rem; text-align: center; }
+.marquee img { width: clamp(4.5rem, 9vw, 5.5rem); height: auto; filter: drop-shadow(0 .5rem 1rem var(--color-shade)); margin-bottom: var(--space-xs); }
+.marquee b { font-weight: 600; font-size: var(--text-sm); }
+.marquee span { font-size: .75rem; color: var(--color-ink-3); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .marquee__track { animation: roll 40s linear infinite; }
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+  @keyframes roll { to { transform: translateX(calc(-50% - clamp(1.5rem, 4vw, 3rem) / 2)); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track { flex-wrap: wrap; justify-content: center; width: auto; padding-inline: var(--gutter); }
+  .marquee li[aria-hidden] { display: none; }
+}
+
+/* settings */
+.split { display: grid; gap: clamp(1.75rem, 5vw, 4rem); align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.cats { display: grid; gap: var(--space-sm); padding: var(--space-lg); width: 100%; }
+.cat { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm); border-radius: .875rem; background: var(--color-glass); }
+.cat b { font-size: var(--text-sm); font-weight: 600; width: 6rem; flex: none; }
+
+/* close: specs + download */
+.close { display: grid; gap: var(--space-xl); align-items: end; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.specs { display: flex; flex-wrap: wrap; gap: var(--space-lg) var(--space-xl); margin: var(--space-lg) 0 0; }
+.specs div { display: grid; }
+.specs dt { color: var(--color-ink-3); font-size: var(--text-sm); order: 2; }
+.specs dd { margin: 0; font: 700 var(--text-xl) / 1.1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.close__cta { display: grid; gap: var(--space-sm); justify-items: start; }
+
+footer { padding: var(--space-xl) var(--gutter) var(--space-2xl); max-width: 70rem; margin: 0 auto; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-3); }
+footer a { color: var(--color-ink-2); }
+
+@media (max-width: 35rem) {
+  .nav__links a:not(.btn) { display: none; }
+  .dock .ico:nth-child(n+5) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .slot video { transition: opacity 150ms; }
+  .btn:hover, .btn:active { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <!-- icon.png is a placeholder until the new SmartDock icon lands -->
+  <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32">SmartDock</a>
+  <div class="nav__links">
+    <a href="#looks">Features</a>
+    <!-- TODO: point at the GitHub Release DMG once it is signed (attach the DMG to this repo's Releases) -->
+    <a class="btn btn--sm" href="#get" aria-disabled="true">Coming soon</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero wrap">
+    <div class="hero__head">
+      <div>
+        <img class="hero__icon" src="icon.png" alt="SmartDock app icon" width="104" height="104">
+        <h1>Hover your Dock.<br>See what's left.</h1>
+      </div>
+      <div class="hero__side">
+        <p class="hero__sub">SmartDock draws live info right on your Dock icons: AI usage, cloud storage, CPU and memory. Only when you point at them.</p>
+        <a class="btn" href="#get" aria-disabled="true">Download for Mac <small>Coming soon</small></a>
+        <p class="meta">macOS 14 or later · Apple silicon and Intel · 2.5 MB</p>
+      </div>
+    </div>
+  </header>
+
+  <section id="looks" class="wrap">
+    <h2 class="h2">The right number for each kind of app.</h2>
+    <p class="lede">SmartDock sorts the apps in your Dock by what they are, then shows the one thing worth knowing about each.</p>
+    <!-- To add a use case: copy one <li class="case">, swap the demo icon, text and media/<name>.mp4. The grid reflows on its own. -->
+    <ul class="cases">
+      <li class="case glass">
+        <!-- media/fill.mp4 (4:3 or 1:1, silent loop) -->
+        <figure class="slot case__slot">
+          <div class="demo" aria-hidden="true"><div class="ico ico--lg drain" style="--m:url(apps/claude.png);--p:58"><img src="apps/claude.png" alt=""><div class="fill"></div><div class="num"><span>58%</span></div></div></div>
+          <video muted loop playsinline autoplay preload="metadata" aria-label="AI usage glass fill draining on a Dock icon"><source src="media/fill.mp4" type="video/mp4"></video>
+        </figure>
+        <h3>AI usage, like a battery</h3>
+        <p>Glass fills the icon up to what's left before your limit, and turns red at 20%.</p>
+        <p class="key"><span style="--k:var(--color-green)">Plenty left</span><span style="--k:var(--color-red)">20% or less</span></p>
+      </li>
+
+      <li class="case glass">
+        <!-- media/storage.mp4 (4:3 or 1:1, silent loop) -->
+        <figure class="slot case__slot">
+          <div class="demo" aria-hidden="true"><div class="ico ico--lg rise" style="--m:url(apps/pikpak.png);--p:71"><img src="apps/pikpak.png" alt=""><div class="fill fill--drive"></div><div class="num"><span>71%</span></div></div></div>
+          <video muted loop playsinline autoplay preload="metadata" aria-label="Cloud drive storage fill on a Dock icon"><source src="media/storage.mp4" type="video/mp4"></video>
+        </figure>
+        <h3>Cloud storage</h3>
+        <p>A calm grey fill shows how full a drive is, before an upload fails.</p>
+        <p class="key"><span style="--k:var(--color-grey)">Space used</span></p>
+      </li>
+
+      <li class="case glass">
+        <!-- media/rings.mp4 (4:3 or 1:1, silent loop) -->
+        <figure class="slot case__slot">
+          <div class="demo" aria-hidden="true"><div class="ico ico--lg busy" style="--m:url(apps/capcut.png)"><img src="apps/capcut.png" alt=""><div class="rings"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42" stroke-width="9"/><circle class="cpu" cx="50" cy="50" r="42" stroke-width="9" pathLength="100"/><circle class="t" cx="50" cy="50" r="30" stroke-width="9"/><circle class="mem" cx="50" cy="50" r="30" stroke-width="9" pathLength="100"/></svg></div><div class="num"><span>52</span></div></div></div>
+          <video muted loop playsinline autoplay preload="metadata" aria-label="CPU and memory rings on a Dock icon"><source src="media/rings.mp4" type="video/mp4"></video>
+        </figure>
+        <h3>CPU and memory</h3>
+        <p>Two rings on any app, with the higher of the two in the middle.</p>
+        <p class="key"><span style="--k:var(--color-blue)">CPU</span><span style="--k:var(--color-purple)">Memory</span></p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap apps-sec">
+    <h2 class="h2">Works with the apps already in your Dock.</h2>
+    <p class="lede">Usage left for your AI tools, storage for your drives, and CPU and memory for everything else.</p>
+  </section>
+  <div class="marquee" aria-label="Supported apps">
+    <ul class="marquee__track">
+        <li><img src="apps/claude.png" alt="" width="88" height="88"><b>Claude</b><span>usage left</span></li>
+        <li><img src="apps/chatgpt.png" alt="" width="88" height="88"><b>ChatGPT</b><span>usage left</span></li>
+        <li><img src="apps/grok-bot.png" alt="" width="88" height="88"><b>Grok Bot</b><span>usage left</span></li>
+        <li><img src="apps/antigravity.png" alt="" width="88" height="88"><b>Antigravity</b><span>usage left</span></li>
+        <li><img src="apps/deepseek-harness.png" alt="" width="88" height="88"><b>DeepSeek</b><span>balance</span></li>
+        <li><img src="apps/pikpak.png" alt="" width="88" height="88"><b>PikPak</b><span>storage</span></li>
+        <li><img src="apps/xcode.png" alt="" width="88" height="88"><b>Xcode</b><span>CPU &amp; memory</span></li>
+        <li><img src="apps/notion.png" alt="" width="88" height="88"><b>Notion</b><span>CPU &amp; memory</span></li>
+        <li><img src="apps/telegram.png" alt="" width="88" height="88"><b>Telegram</b><span>CPU &amp; memory</span></li>
+        <li><img src="apps/safari.png" alt="" width="88" height="88"><b>Safari</b><span>CPU &amp; memory</span></li>
+        <li><img src="apps/godot.png" alt="" width="88" height="88"><b>Godot</b><span>CPU &amp; memory</span></li>
+        <li><img src="apps/capcut.png" alt="" width="88" height="88"><b>CapCut</b><span>CPU &amp; memory</span></li>
+        <li aria-hidden="true"><img src="apps/claude.png" alt="" width="88" height="88"><b>Claude</b><span>usage left</span></li>
+        <li aria-hidden="true"><img src="apps/chatgpt.png" alt="" width="88" height="88"><b>ChatGPT</b><span>usage left</span></li>
+        <li aria-hidden="true"><img src="apps/grok-bot.png" alt="" width="88" height="88"><b>Grok Bot</b><span>usage left</span></li>
+        <li aria-hidden="true"><img src="apps/antigravity.png" alt="" width="88" height="88"><b>Antigravity</b><span>usage left</span></li>
+        <li aria-hidden="true"><img src="apps/deepseek-harness.png" alt="" width="88" height="88"><b>DeepSeek</b><span>balance</span></li>
+        <li aria-hidden="true"><img src="apps/pikpak.png" alt="" width="88" height="88"><b>PikPak</b><span>storage</span></li>
+        <li aria-hidden="true"><img src="apps/xcode.png" alt="" width="88" height="88"><b>Xcode</b><span>CPU &amp; memory</span></li>
+        <li aria-hidden="true"><img src="apps/notion.png" alt="" width="88" height="88"><b>Notion</b><span>CPU &amp; memory</span></li>
+        <li aria-hidden="true"><img src="apps/telegram.png" alt="" width="88" height="88"><b>Telegram</b><span>CPU &amp; memory</span></li>
+        <li aria-hidden="true"><img src="apps/safari.png" alt="" width="88" height="88"><b>Safari</b><span>CPU &amp; memory</span></li>
+        <li aria-hidden="true"><img src="apps/godot.png" alt="" width="88" height="88"><b>Godot</b><span>CPU &amp; memory</span></li>
+        <li aria-hidden="true"><img src="apps/capcut.png" alt="" width="88" height="88"><b>CapCut</b><span>CPU &amp; memory</span></li>
+    </ul>
+  </div>
+
+
+  <section class="wrap">
+    <div class="split">
+      <div>
+        <h2 class="h2">Sorted for you.<br>Nothing on until you say so.</h2>
+        <p class="lede">SmartDock reads the apps already in your Dock and puts each in the right category. Drag one to another category if you disagree, then switch on only the ones you want.</p>
+      </div>
+      <!-- media/settings.mp4 (1:1, silent loop) -->
+      <figure class="slot slot--square glass">
+        <div class="demo cats" aria-hidden="true">
+          <div class="cat"><b>AI tools</b><div class="ico ico--sm" style="--m:url(apps/claude.png);--p:80"><img src="apps/claude.png" alt=""><div class="fill"></div></div><div class="ico ico--sm" style="--m:url(apps/antigravity.png);--p:18"><img src="apps/antigravity.png" alt=""><div class="fill fill--low"></div></div><div class="ico ico--sm" style="--m:url(apps/chatgpt.png);--p:55"><img src="apps/chatgpt.png" alt=""><div class="fill"></div></div></div>
+          <div class="cat"><b>Cloud drives</b><div class="ico ico--sm" style="--m:url(apps/pikpak.png);--p:60"><img src="apps/pikpak.png" alt=""><div class="fill fill--drive"></div></div></div>
+          <div class="cat"><b>Everything else</b><div class="ico ico--sm" style="--m:url(apps/godot.png)"><img src="apps/godot.png" alt=""></div><div class="ico ico--sm" style="--m:url(apps/capcut.png)"><img src="apps/capcut.png" alt=""></div></div>
+        </div>
+        <video muted loop playsinline autoplay preload="metadata" aria-label="SmartDock Settings sorting Dock apps into categories"><source src="media/settings.mp4" type="video/mp4"></video>
+      </figure>
+    </div>
+  </section>
+
+  <section id="get" class="wrap">
+    <div class="close">
+      <div>
+        <h2 class="h2">Small enough to forget it's running.</h2>
+        <dl class="specs">
+          <div><dt>download</dt><dd>2.5 MB</dd></div>
+          <div><dt>CPU when idle</dt><dd>~0.4%</dd></div>
+          <div><dt>memory</dt><dd>21 MB</dd></div>
+        </dl>
+      </div>
+      <div class="close__cta">
+        <a class="btn" href="#get" aria-disabled="true">Download for Mac <small>Coming soon</small></a>
+        <p class="meta">macOS 14 or later · Apple silicon and Intel · lives in your menu bar</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="https://x.com/yslifejourney">Follow on X @yslifejourney</a>
+</footer>
+
+<script>
+  // Show each clip once it actually loads; a missing file just leaves the demo.
+  document.querySelectorAll('.slot video').forEach(v => {
+    const show = () => v.closest('.slot').classList.add('ready');
+    if (v.readyState >= 2) show(); else v.addEventListener('loadeddata', show, { once: true });
+  });
+  // The download isn't live yet: keep the placeholder buttons inert.
+  document.querySelectorAll('[aria-disabled="true"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>
