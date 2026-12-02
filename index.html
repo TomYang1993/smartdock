@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartDock: live info on your Mac's Dock icons</title>
-<meta name="description" content="SmartDock is a tiny macOS menu-bar app. Hover a Dock icon to see AI usage left, cloud storage, or CPU and memory, drawn right on the icon.">
+<meta name="description" content="Never hit an AI limit by surprise. SmartDock shows how much Claude, Codex and Grok have left, right on their Dock icons, plus storage, CPU and memory for the rest.">
 <link rel="canonical" href="https://tomyang1993.github.io/smartdock/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SmartDock">
-<meta property="og:description" content="Hover a Dock icon. See what's left.">
+<meta property="og:description" content="Never hit an AI limit by surprise. See how much Claude, Codex and Grok have left, right on their Dock icons.">
 <meta property="og:url" content="https://tomyang1993.github.io/smartdock/">
-<meta property="og:image" content="https://tomyang1993.github.io/smartdock/icon.png">
+<meta property="og:image" content="https://tomyang1993.github.io/smartdock/icon.png?v=2">
 <meta name="theme-color" content="#0b1530">
-<link rel="icon" href="icon.png" type="image/png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="icon.png?v=2">
 <style>
 /* Hallmark · macrostructure: Product Walkthrough (left-led hero, use-case card grid, spec close)
  * genre: modern-minimal (Apple product page) · theme: custom "night glass, matches the app icon"
@@ -255,8 +255,7 @@ footer a { color: var(--color-ink-2); }
 <body>
 
 <nav class="nav" aria-label="Main">
-  <!-- icon.png is a placeholder until the new SmartDock icon lands -->
-  <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32">SmartDock</a>
+  <a class="brand" href="./"><img src="icon.png?v=2" alt="" width="32" height="32">SmartDock</a>
   <div class="nav__links">
     <a href="#looks">Features</a>
     <!-- TODO: point at the GitHub Release DMG once it is signed (attach the DMG to this repo's Releases) -->
@@ -268,11 +267,11 @@ footer a { color: var(--color-ink-2); }
   <header class="hero wrap">
     <div class="hero__head">
       <div>
-        <img class="hero__icon" src="icon.png" alt="SmartDock app icon" width="104" height="104">
-        <h1>Hover your Dock.<br>See what's left.</h1>
+        <img class="hero__icon" src="icon.png?v=2" alt="SmartDock app icon" width="104" height="104">
+        <h1>Never hit an AI limit by&nbsp;surprise.</h1>
       </div>
       <div class="hero__side">
-        <p class="hero__sub">SmartDock draws live info right on your Dock icons: AI usage, cloud storage, CPU and memory. Only when you point at them.</p>
+        <p class="hero__sub">SmartDock shows how much Claude, Codex and Grok have left, right on their Dock icons. Hover to check. Your drives show storage, and every other app shows CPU and memory.</p>
         <a class="btn" href="#get" aria-disabled="true">Download for Mac <small>Coming soon</small></a>
         <p class="meta">macOS 14 or later · Apple silicon and Intel · 2.5 MB</p>
       </div>
