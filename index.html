@@ -194,11 +194,14 @@ section { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--c
 .h2 { font-size: var(--text-xl); }
 .lede { color: var(--color-ink-2); font-size: var(--text-md); max-width: 48ch; margin-top: var(--space-md); }
 
+/* LED panel: the app's dot-matrix AI-usage look, drawn on a canvas over the real icon */
+.led { position: absolute; inset: 0; width: 100%; height: 100%; }
+
 /* use cases: one grid, any number of cards */
 .cases { list-style: none; padding: 0; margin: var(--space-2xl) 0 0; display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
 .case { padding: var(--space-sm) var(--space-sm) var(--space-lg); }
 .case__slot { aspect-ratio: 4 / 3; border-radius: calc(var(--radius) - .5rem); background: var(--color-well); }
-.case .ico--lg { --s: clamp(6.5rem, 12vw, 8rem); }
+.case .ico--lg { --s: clamp(7.5rem, 15vw, 9.5rem); }
 .case h3 { font-size: var(--text-lg); margin: var(--space-lg) var(--space-sm) 0; }
 .case p { color: var(--color-ink-2); margin: var(--space-xs) var(--space-sm) 0; }
 .case .key { font-size: var(--text-sm); margin-top: var(--space-sm); }
@@ -285,7 +288,7 @@ footer a { color: var(--color-ink-2); }
     <ul class="cases">
       <li class="case glass">
         <figure class="slot case__slot">
-          <div class="demo" aria-hidden="true"><div class="ico ico--lg drain" style="--m:url(apps/claude.png);--p:58"><img src="apps/claude.png" alt=""><div class="fill"></div><div class="num"><span>58%</span></div></div></div>
+          <div class="demo" aria-hidden="true"><div class="ico ico--lg"><img src="apps/claude.png" alt=""><canvas class="led" data-levels="82 61 38 17"></canvas></div></div>
         </figure>
         <h3>AI usage, like a battery</h3>
       </li>
@@ -380,6 +383,68 @@ footer a { color: var(--color-ink-2); }
 </footer>
 
 <script>
+  // LED panel, ported from the app's DotMatrixOverlay (design .led, round dots, battery palette,
+  // strength .85, backdrop .55, intro motion). Each level replays the intro, like a fresh hover.
+  (() => {
+    const F = {"0":["01110","10001","10011","10101","11001","10001","01110"],"1":["00100","01100","00100","00100","00100","00100","01110"],"2":["01110","10001","00001","00010","00100","01000","11111"],"3":["11110","00001","00001","01110","00001","00001","11110"],"4":["00010","00110","01010","10010","11111","00010","00010"],"5":["11111","10000","11110","00001","00001","10001","01110"],"6":["00110","01000","10000","11110","10001","10001","01110"],"7":["11111","00001","00010","00100","01000","01000","01000"],"8":["01110","10001","10001","01110","10001","10001","01110"],"9":["01110","10001","10001","01111","00001","00010","01100"]};
+    const F3 = {"0":["111","101","101","101","101","101","111"],"1":["010","110","010","010","010","010","111"]};
+    const N = 17, STRENGTH = .85, BACKDROP = .55, INK = '8,8,13';
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 3;
+    const hash = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+    function digits(text) {
+      const font = text.length * 6 - 1 + 2 <= N * .8 ? F : F3; // "100" needs the 3-wide font
+      const adv = font['0'][0].length + 1, set = new Set(); let x = 0;
+      for (const ch of text) { font[ch].forEach((row, y) => [...row].forEach((b, i) => b === '1' && set.add((x + i) * 1000 + y))); x += adv; }
+      const w = x - 1, c0 = Math.floor((N - w) / 2), r0 = Math.floor((N - 7) / 2), cells = new Set();
+      set.forEach(k => cells.add((Math.floor(k / 1000) + c0) * 1000 + (k % 1000) + r0));
+      return { cells, c0, r0, w, h: 7 };
+    }
+    function draw(cv, level, t) {
+      const dpr = devicePixelRatio || 1, S = cv.clientWidth;
+      if (cv.width !== Math.round(S * dpr)) { cv.width = cv.height = Math.round(S * dpr); }
+      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
+      const ax = S * .1, aw = S * .8, rad = aw * .225, p = aw / N, r = p * .36;
+      const color = level <= .2 ? '255,69,59' : '51,214,107';
+      const dot = (x, y, rr, c, a) => { if (a <= .003) return; g.fillStyle = `rgba(${c},${Math.min(1, a)})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); };
+      g.fillStyle = `rgba(${INK},${BACKDROP * .75})`; g.beginPath(); g.roundRect(ax, ax, aw, aw, rad); g.fill();
+      const lit = Math.round(level * N), d = digits(String(Math.round(level * 100)));
+      const inside = (x, y) => { const m = p * .3, b0 = ax + m, b1 = ax + aw - m, rr = Math.max(0, rad - m);
+        if (x < b0 || x > b1 || y < b0 || y > b1) return false;
+        const cx = Math.min(Math.max(x, b0 + rr), b1 - rr), cy = Math.min(Math.max(y, b0 + rr), b1 - rr);
+        return (x - cx) ** 2 + (y - cy) ** 2 <= rr * rr; };
+      const cells = [];
+      for (let row = 0; row < N; row++) for (let c = 0; c < N; c++) {
+        const x = ax + (c + .5) * p, y = ax + (row + .5) * p;
+        if (inside(x, y)) cells.push({ c, row, x, y, yb: N - 1 - row });
+      }
+      for (const k of cells) {
+        if (d.cells.has(k.c * 1000 + k.row)) continue;
+        if (k.yb < lit && t > k.yb * .03) {
+          const a = STRENGTH * .9;
+          if (k.yb === lit - 1) { dot(k.x, k.y, r, '255,255,255', a * .75); dot(k.x, k.y, r * .8, color, a * .5); }
+          else dot(k.x, k.y, r, color, a);
+        } else dot(k.x, k.y, r * .85, '255,255,255', .07 + .1 * STRENGTH);
+      }
+      g.fillStyle = `rgba(${INK},${(.4 + BACKDROP * .45) * ease(t / .25)})`; g.beginPath();
+      g.roundRect(ax + (d.c0 - 1) * p, ax + (d.r0 - 1) * p, (d.w + 2) * p, (d.h + 2) * p, p * .9); g.fill();
+      for (const k of cells) if (d.cells.has(k.c * 1000 + k.row))
+        dot(k.x, k.y, r * 1.08, '255,255,255', ease((t - .25 - hash(k.c, k.row) * .35) / .12));
+    }
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('canvas.led').forEach(cv => {
+      const levels = cv.dataset.levels.split(' ').map(v => v / 100);
+      if (still) { draw(cv, levels[0], 100); addEventListener('resize', () => draw(cv, levels[0], 100)); return; }
+      let i = 0, t0 = performance.now();
+      const frame = now => {
+        let t = (now - t0) / 1000;
+        if (t > 2.6) { i = (i + 1) % levels.length; t0 = now; t = 0; }
+        draw(cv, levels[i], Math.min(t, 1.7)); // intro, then hold still
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  })();
+
   // Show each clip once it actually loads; a missing file just leaves the demo.
   document.querySelectorAll('.slot video').forEach(v => {
     const show = () => v.closest('.slot').classList.add('ready');
