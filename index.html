@@ -170,6 +170,10 @@ a { color: inherit; }
 .rings .cpu { stroke: var(--color-blue); stroke-dasharray: calc(var(--cpu) * 1px) 100px; }
 .rings .mem { stroke: var(--color-purple); stroke-dasharray: calc(var(--mem) * 1px) 100px; }
 .drain { --c: var(--color-green); }
+/* Image cover: a picture rises over the icon as usage is spent (top inset = % left) */
+.pic { position: absolute; inset: 0; background: var(--pic) center / 100% 100% no-repeat; clip-path: inset(calc(var(--p) * 1%) 0 0 0);
+  -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+.cover .num > *, .cover .num::after { padding: .1em .3em; border-radius: .3em; background: color-mix(in oklch, var(--c) 30%, var(--color-shade-deep)); }
 @media (prefers-reduced-motion: no-preference) {
   /* linear so the red switch lands exactly at 20% (78 -> 16: 20 is at 93.5%) */
   .drain { animation: drain 7s linear infinite alternate; }
@@ -198,7 +202,7 @@ section { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--c
 .led { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* use cases: one grid, any number of cards */
-.cases { list-style: none; padding: 0; margin: var(--space-2xl) 0 0; display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.cases { list-style: none; padding: 0; margin: var(--space-2xl) 0 0; display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
 .case { padding: var(--space-sm) var(--space-sm) var(--space-lg); }
 .case__slot { aspect-ratio: 4 / 3; border-radius: calc(var(--radius) - .5rem); background: var(--color-well); }
 .case .ico--lg { --s: clamp(7.5rem, 15vw, 9.5rem); }
@@ -263,7 +267,7 @@ footer a { color: var(--color-ink-2); }
   <div class="nav__links">
     <a href="#looks">Features</a>
     <!-- pinned to the release asset: /releases/latest skips pre-releases -->
-    <a class="btn btn--sm" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.2/SmartDock-0.1.0-beta.2.dmg">Download beta</a>
+    <a class="btn btn--sm" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.3/SmartDock-0.1.0-beta.3.dmg">Download beta</a>
   </div>
 </nav>
 
@@ -276,8 +280,8 @@ footer a { color: var(--color-ink-2); }
       </div>
       <div class="hero__side">
         <p class="hero__sub">SmartDock shows your AI tools' usage and every app's CPU and memory, right on its Dock icon. More to come.</p>
-        <a class="btn" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.2/SmartDock-0.1.0-beta.2.dmg">Download for Mac <small>beta</small></a>
-        <p class="meta">0.1.0-beta.2 (beta) · macOS 15+ · Apple silicon &amp; Intel · 7.3 MB</p>
+        <a class="btn" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.3/SmartDock-0.1.0-beta.3.dmg">Download for Mac <small>beta</small></a>
+        <p class="meta">0.1.0-beta.3 (beta) · macOS 15+ · Apple silicon &amp; Intel · 8.0 MB</p>
       </div>
     </div>
   </header>
@@ -291,6 +295,13 @@ footer a { color: var(--color-ink-2); }
           <div class="demo" aria-hidden="true"><div class="ico ico--lg"><img src="apps/claude.png" alt=""><canvas class="led" data-levels="82 61 38 17"></canvas></div></div>
         </figure>
         <h3>AI usage, like a battery</h3>
+      </li>
+
+      <li class="case glass">
+        <figure class="slot case__slot">
+          <div class="demo" aria-hidden="true"><div class="ico ico--lg drain cover" style="--m:url(apps/deepseek-harness.png);--pic:url(icon.png?v=2);--p:38"><img src="apps/deepseek-harness.png" alt=""><div class="pic"></div><div class="num"><span>38%</span></div></div></div>
+        </figure>
+        <h3>Image cover, your own picture</h3>
       </li>
 
       <li class="case glass">
@@ -365,12 +376,12 @@ footer a { color: var(--color-ink-2); }
       <div>
         <h2 class="h2">Small enough to forget it's running.</h2>
         <dl class="specs">
-          <div><dt>download</dt><dd>7.3 MB</dd></div>
+          <div><dt>download</dt><dd>8.0 MB</dd></div>
         </dl>
       </div>
       <div class="close__cta">
-        <a class="btn" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.2/SmartDock-0.1.0-beta.2.dmg">Download for Mac <small>beta</small></a>
-        <p class="meta">0.1.0-beta.2 (beta) · macOS 15+ · Apple silicon &amp; Intel · lives in your menu bar</p>
+        <a class="btn" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.3/SmartDock-0.1.0-beta.3.dmg">Download for Mac <small>beta</small></a>
+        <p class="meta">0.1.0-beta.3 (beta) · macOS 15+ · Apple silicon &amp; Intel · lives in your menu bar</p>
       </div>
     </div>
   </section>
