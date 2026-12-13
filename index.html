@@ -103,15 +103,58 @@ a { color: inherit; }
 .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
 .btn small { font-weight: 500; opacity: .7; }
 
-/* hero: copy left-led, clip full width below */
-.hero { padding-top: clamp(2.5rem, 8vw, 6rem); padding-bottom: clamp(4rem, 10vw, 8rem); }
-.hero__head { display: grid; gap: var(--space-xl); align-items: end; }
-@media (min-width: 60rem) { .hero__head { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
-.hero__icon { width: clamp(4.5rem, 10vw, 6.5rem); height: auto; filter: drop-shadow(0 1.25rem 2rem var(--color-shade-deep)); }
-.hero h1 { font-size: var(--text-display); margin-top: var(--space-md); }
-.hero__side { display: grid; gap: var(--space-lg); justify-items: start; }
-.hero__sub { font-size: var(--text-md); color: var(--color-ink-2); max-width: 34ch; }
+/* Hero and the two Dock recordings */
+.hero {
+  display: grid; gap: var(--space-xl); align-items: center;
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+}
+.hero__copy { display: grid; gap: var(--space-lg); justify-items: start; }
+.hero h1 { font-size: var(--text-display); }
+.hero__sub { font-size: var(--text-md); color: var(--color-ink-2); max-width: 44ch; }
 .meta { font-size: var(--text-sm); color: var(--color-ink-3); }
+.hero__copy .meta { margin-top: calc(-1 * var(--space-sm)); text-wrap: balance; color: var(--color-ink-2); }
+.films [role="status"]:not(:empty) { text-align: center; margin-top: var(--space-sm); color: var(--color-ink-2); }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: 2fr 3fr; }
+  .hero h1 { font-size: clamp(3rem, 5vw, 3.5rem); }
+}
+.films { margin: 0; min-width: 0; }
+.films__screen {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: var(--radius); background: var(--color-bloom-1);
+  box-shadow: 0 1.25rem 3rem var(--color-shade);
+}
+.films__screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: 1px solid var(--color-glass-edge); border-radius: inherit;
+}
+.films video { display: block; width: 100%; height: 100%; }
+.films video + video { position: absolute; inset: 0; opacity: 0; }
+.films video + video[aria-hidden="false"] { opacity: 1; }
+.films__controls { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); margin-top: var(--space-md); }
+.films__controls[hidden] { display: none; }
+.films__modes, .films__icon { background: var(--color-glass); border: 1px solid var(--color-glass-edge); border-radius: 999px; }
+.films__modes { display: flex; padding: 3px; }
+.films button {
+  display: grid; place-items: center; cursor: pointer; color: var(--color-ink);
+  font: 600 var(--text-sm)/1.25 var(--font-body); border-radius: 999px;
+}
+.films__modes button { border: 0; background: transparent; min-height: 2.25rem; padding: 0 clamp(.6rem, 2vw, 1rem); }
+.films button:hover { background: var(--color-glass-hi); }
+.films button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
+.films__icon { width: 2.75rem; height: 2.75rem; padding: 0; flex: none; }
+.films__icon svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.films__icon[aria-label="Play demos"] .pause, .films__icon[aria-label="Pause demos"] .play { display: none; }
+.films:fullscreen { display: grid; align-content: center; justify-items: center; background: black; }
+.films:fullscreen .films__screen { width: min(100%, (100dvh - 5rem) * 16 / 9); border-radius: 0; }
+@media (max-width: 24rem) {
+  .films__controls { gap: .3rem; }
+  .films__modes button { padding: 0 .3rem; font-size: .8125rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .films video + video { transition: opacity 450ms ease-in-out; }
+  .films button { transition: background-color var(--dur-short), color var(--dur-short); }
+}
 
 /* glass + clip slots: each slot shows its CSS demo until its clip in media/ loads */
 .glass {
@@ -273,17 +316,34 @@ footer a { color: var(--color-ink-2); }
 
 <main>
   <header class="hero wrap">
-    <div class="hero__head">
-      <div>
-        <img class="hero__icon" src="icon.png?v=2" alt="SmartDock app icon" width="104" height="104">
-        <h1>Never hit an AI limit by&nbsp;surprise.</h1>
-      </div>
-      <div class="hero__side">
-        <p class="hero__sub">SmartDock shows your AI tools' usage and every app's CPU and memory, right on its Dock icon. More to come.</p>
-        <a class="btn" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.4/SmartDock-0.1.0-beta.4.dmg">Download for Mac <small>beta</small></a>
-        <p class="meta">0.1.0-beta.4 (beta) · macOS 15+ · Apple silicon &amp; Intel · 8.0 MB</p>
-      </div>
+    <div class="hero__copy">
+      <h1>Never hit an AI limit by&nbsp;surprise.</h1>
+      <p class="hero__sub">Hover over a Dock icon to check your remaining AI quota or see how much CPU and memory an app uses.</p>
+      <a class="btn" href="https://github.com/TomYang1993/smartdock/releases/download/v0.1.0-beta.4/SmartDock-0.1.0-beta.4.dmg">Download for Mac <small>beta</small></a>
+      <p class="meta">0.1.0-beta.4 · macOS 15+ · Apple silicon &amp; Intel · 8.0 MB</p>
     </div>
+    <figure class="films" aria-label="SmartDock demos">
+      <div class="films__screen">
+        <video muted playsinline preload="none" poster="media/usage-meter.jpg" src="media/usage-meter.mp4" aria-hidden="false"
+          aria-label="Hovering over Claude, ChatGPT and Grok shows the percentage left. The meter turns red when usage runs low."></video>
+        <video muted playsinline preload="none" poster="media/image-cover.jpg" src="media/image-cover.mp4" aria-hidden="true"
+          aria-label="A custom picture fills each Dock icon as AI usage increases. ChatGPT shows 35% left."></video>
+      </div>
+      <div class="films__controls" hidden>
+        <button type="button" class="films__icon" id="playback" aria-label="Play demos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 3 21 12 6 21Z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+        </button>
+        <div class="films__modes" role="group" aria-label="Choose a demo">
+          <button type="button" aria-pressed="true">Usage meter</button>
+          <button type="button" aria-pressed="false">Image cover</button>
+        </div>
+        <button type="button" class="films__icon" id="expand" aria-label="Full screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+        </button>
+      </div>
+      <noscript><a href="media/usage-meter.mp4">Watch usage meter</a> · <a href="media/image-cover.mp4">Watch image cover</a></noscript>
+      <p class="meta" role="status"></p>
+    </figure>
   </header>
 
   <section id="looks" class="wrap">
@@ -366,7 +426,7 @@ footer a { color: var(--color-ink-2); }
           <div class="cat"><b>Cloud drives</b><div class="ico ico--sm" style="--m:url(apps/pikpak.png);--p:60"><img src="apps/pikpak.png" alt=""><div class="fill fill--drive"></div></div></div>
           <div class="cat"><b>Everything else</b><div class="ico ico--sm" style="--m:url(apps/godot.png)"><img src="apps/godot.png" alt=""></div><div class="ico ico--sm" style="--m:url(apps/capcut.png)"><img src="apps/capcut.png" alt=""></div></div>
         </div>
-        <video muted loop playsinline autoplay preload="metadata" aria-label="SmartDock Settings sorting Dock apps into categories"><source src="media/settings.mp4" type="video/mp4"></video>
+        <video muted loop playsinline preload="metadata" aria-label="SmartDock Settings sorting Dock apps into categories"><source src="media/settings.mp4" type="video/mp4"></video>
       </figure>
     </div>
   </section>
@@ -392,6 +452,93 @@ footer a { color: var(--color-ink-2); }
 </footer>
 
 <script>
+  // Only the selected demo plays. Keep the last frame underneath the crossfade.
+  (() => {
+    const films = document.querySelector('.films');
+    const clips = films.querySelectorAll('video');
+    const modes = films.querySelectorAll('.films__modes button');
+    const playback = document.getElementById('playback');
+    const expand = document.getElementById('expand');
+    const status = films.querySelector('[role="status"]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = clips[0];
+    let visible = false;
+    let playing = !reduced.matches && !navigator.connection?.saveData;
+
+    function sync() {
+      const clip = current;
+      status.textContent = '';
+      playback.setAttribute('aria-label', playing ? 'Pause demos' : 'Play demos');
+      if (!playing || !visible || document.hidden) {
+        clip.pause();
+        return;
+      }
+      clip.play().catch(error => {
+        if (clip !== current || error.name === 'AbortError') return;
+        playing = false;
+        sync();
+        if (clip.error) status.textContent = 'This demo couldn’t load. Try the other demo or reload the page.';
+      });
+    }
+
+    function select(clip) {
+      current.pause();
+      current = clip;
+      clips.forEach((item, i) => {
+        item.setAttribute('aria-hidden', item !== current);
+        modes[i].setAttribute('aria-pressed', item === current);
+      });
+      current.currentTime = 0;
+      playing = true;
+      sync();
+    }
+
+    clips.forEach((clip, i) => {
+      modes[i].addEventListener('click', () => select(clip));
+      clip.addEventListener('ended', () => {
+        if (clip !== current) return;
+        if (reduced.matches || navigator.connection?.saveData) {
+          playing = false;
+          sync();
+        } else {
+          select(clips[(i + 1) % clips.length]);
+        }
+      });
+    });
+    // Warm up the second clip only after the first starts streaming.
+    clips[0].addEventListener('playing', () => {
+      if (!reduced.matches && !navigator.connection?.saveData) clips[1].preload = 'auto';
+    }, { once: true });
+    playback.addEventListener('click', () => {
+      playing = !playing;
+      sync();
+    });
+    reduced.addEventListener('change', () => {
+      playing = false;
+      sync();
+    });
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(films);
+
+    if (document.fullscreenEnabled) {
+      expand.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else films.requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        expand.setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+      });
+    } else if (current.webkitEnterFullscreen) {
+      expand.addEventListener('click', () => current.webkitEnterFullscreen());
+    } else {
+      expand.remove();
+    }
+    films.querySelector('.films__controls').hidden = false;
+  })();
+
   // LED panel, ported from the app's DotMatrixOverlay (design .led, round dots, battery palette,
   // strength .85, backdrop .55, intro motion). Each level replays the intro, like a fresh hover.
   (() => {
@@ -456,6 +603,10 @@ footer a { color: var(--color-ink-2); }
 
   // Show each clip once it actually loads; a missing file just leaves the demo.
   document.querySelectorAll('.slot video').forEach(v => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => reduced.matches ? v.pause() : v.play().catch(() => {});
+    reduced.addEventListener('change', update);
+    update();
     const show = () => v.closest('.slot').classList.add('ready');
     if (v.readyState >= 2) show(); else v.addEventListener('loadeddata', show, { once: true });
   });
